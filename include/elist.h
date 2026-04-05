@@ -28,10 +28,10 @@ typedef struct {
     size_t count;
 } elist;
 
-int elist_read(str_t str);
+elist elist_read(str_t str);
 str_t elist_write(elist list);
 
-int elist_readbin(str_t bin);
+elist elist_readbin(str_t bin);
 str_t elist_writebin(elist list);
 
 #endif
