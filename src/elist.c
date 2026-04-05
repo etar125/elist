@@ -95,13 +95,15 @@ elist elist_read(str_t str) {
                 pl[pc++] = p;
                 p.key = emptystr();
             }
-            // теперь составляем obj
-            o.pairs = pl;
-            o.count = pc;
-            pl = NULL;
-            // добавляем его в список
-            ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
-            ol[oc++] = o;
+            if (pc > 0) { 
+                // теперь составляем obj
+                o.pairs = pl;
+                o.count = pc;
+                pl = NULL;
+                // добавляем его в список
+                ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
+                ol[oc++] = o;
+            }
         }
     }
     // аналогично if !started
@@ -111,16 +113,20 @@ elist elist_read(str_t str) {
         pl[pc++] = p;
         p.key = emptystr();
     }
-    // теперь составляем obj
-    o.pairs = pl;
-    o.count = pc;
-    pl = NULL;
-    // добавляем его в список
-    ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
-    ol[oc++] = o;
-    // теперь составляем elist
-    r.objs = ol;
-    r.count = oc;
+    if (pc > 0) {
+        // теперь составляем obj
+        o.pairs = pl;
+        o.count = pc;
+        pl = NULL;
+        // добавляем его в список
+        ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
+        ol[oc++] = o;
+    }
+    if (oc > 0) {
+        // теперь составляем elist
+        r.objs = ol;
+        r.count = oc;
+    }
     
     return r;
 }
