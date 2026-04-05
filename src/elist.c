@@ -19,20 +19,28 @@ elist elist_read(str_t str) {
     r.objs = NULL;
     if (!str.data || str.size == 0) { return r; }
     elist_pair p, *pl = NULL;
+    p.key.data = NULL;
     elist_obj o, *ol = NULL;
+    o.pairs = NULL;
     size_t pc = 0, oc = 0;
     
     str_t ln;
     size_t lns = sarr_count(&str), cur = 0;
-    size_t lasti = 0;
+    //size_t lasti = 0;
     for (; cur < lns; cur++) {
         ln = sarr_getdup(&str, cur);
+        #ifdef DEBUG
+        printf("line %zu: %s\n", cur, ln.data);
+        #endif
         bool started = false;
         size_t ns = 0, ne = 0, vs = 0;
         #define dat ln.data
         for (size_t i = 0; i < ln.size; i++) {
             if (!started && (dat[i] == ' ' || dat[i] == '\t')) { continue; }
-            if (i == lasti) {
+            else { started = true; }
+            if (dat[i] == '+') {
+                i++;
+                if (i >= ln.size) { break; }
                 str_t v;
                 // value
                 v.size = ln.size - i;
@@ -41,12 +49,16 @@ elist elist_read(str_t str) {
                 v.data[v.size] = '\0';
                 // pair
                 sarr_add(&p.values, &v);
+                free(v.data);
                 p.count++;
-                lasti = vs;
             } else {
+                if (dat[i] == '\\') {
+                    i += 1;
+                    if (i >= ln.size) { break; }
+                }
                 ns = i;
                 while (i < ln.size && dat[i] != ':') { i++; }
-                if (dat[i] == '\0' && i + 2 < ln.size) {
+                if (dat[i] == '\0' || i + 2 >= ln.size) {
                     str_t k;
                     // key
                     k.size = i - ns;
@@ -68,7 +80,7 @@ elist elist_read(str_t str) {
                         p.key = emptystr();
                     }
                     ne = i;
-                    vs = i += 2;
+                    vs = i + 2;
                     // key
                     str_t k, v;
                     k.size = ne - ns;
@@ -84,15 +96,17 @@ elist elist_read(str_t str) {
                     p.key = k;
                     p.values = v;
                     p.count = 1;
-                    lasti = vs;
+                    //lasti = vs;
                 }
             }
+            break;
         }
         if (!started) {
             // первым делом заканчиваем последнюю пару
             if (p.key.data) {
-                pl = realloc(pl, sizeof(elist_pair)*(pc + 1));
-                pl[pc++] = p;
+                pc++;
+                pl = realloc(pl, sizeof(elist_pair)*(pc));
+                pl[pc - 1] = p;
                 p.key = emptystr();
             }
             if (pc > 0) { 
@@ -100,11 +114,13 @@ elist elist_read(str_t str) {
                 o.pairs = pl;
                 o.count = pc;
                 pl = NULL;
+                pc = 0;
                 // добавляем его в список
                 ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
                 ol[oc++] = o;
             }
         }
+        free(ln.data);
     }
     // аналогично if !started
     // первым делом заканчиваем последнюю пару

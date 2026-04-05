@@ -1,0 +1,11 @@
+   name: test
+version: 0.1.0
+  files: /usr/bin/test
+        +/usr/lib/libtest.so
+        +/usr/lib/libtest.a
+        +/usr/include/test.h
+
+   name: test2
+version: 0
+  files: /usr/bin/test2
+\+67: six-seven

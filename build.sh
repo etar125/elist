@@ -3,7 +3,7 @@
 # etar125
 
 CC=gcc
-CFLAGS="-O2 -Wall -Wextra -Iinclude -fPIC"
+CFLAGS="-O2 -Wall -Wextra -Iinclude -fPIC -le1l"
 SRC="elist"
 
 clean () {
@@ -28,10 +28,8 @@ shared () {
 }
 
 tests () {
-    echo тестов пока нет
-    #for src in $(ls -1 tests); do
-    #    $CC $CFLAGS build/* tests/$src -o bin/$(basename $src .c)
-    #done
+    $CC $CFLAGS build/* tests/elprint.c -o bin/elprint
+    cp tests/list* bin/
 }
 
 start () {
