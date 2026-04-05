@@ -14,7 +14,7 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 
 typedef struct {
     str_t key;
-    str_t *values;
+    str_t values;
     size_t count;
 } elist_pair;
 

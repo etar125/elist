@@ -1,10 +1,10 @@
 #!/bin/bash
-# build.sh из e1l
+# build.sh
 # etar125
 
 CC=gcc
 CFLAGS="-O2 -Wall -Wextra -Iinclude -fPIC"
-SRC=""
+SRC="elist"
 
 clean () {
     rm -rf build
@@ -19,18 +19,19 @@ objs () {
 }
 
 static () {
-    ar rcs bin/libe1l.a build/*
-    ranlib bin/libe1l.a
+    ar rcs bin/libelist.a build/*
+    ranlib bin/libelist.a
 }
 
 shared () {
-    $CC -shared build/* -o bin/libe1l.so
+    $CC -shared build/* -o bin/libelist.so
 }
 
 tests () {
-    for src in $(ls -1 tests); do
-        $CC $CFLAGS build/* tests/$src -o bin/$(basename $src .c)
-    done
+    echo тестов пока нет
+    #for src in $(ls -1 tests); do
+    #    $CC $CFLAGS build/* tests/$src -o bin/$(basename $src .c)
+    #done
 }
 
 start () {
