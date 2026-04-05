@@ -30,6 +30,7 @@ shared () {
 tests () {
     $CC $CFLAGS build/* tests/elprint.c -o bin/elprint
     cp tests/list* bin/
+    cp tests/test.sh bin/
 }
 
 start () {
