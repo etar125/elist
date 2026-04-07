@@ -9,7 +9,7 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 #ifndef ELIST_H_
 #define ELIST_H_
 
-#include <stddef.h>
+#include <stdio.h>
 #include <e1_str.h>
 
 typedef struct {
@@ -33,5 +33,7 @@ str_t elist_write(elist list);
 
 elist elist_readbin(str_t bin);
 str_t elist_writebin(elist list);
+
+int elist_print(elist list, FILE out);
 
 #endif
