@@ -11,6 +11,7 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 #include <stdbool.h>
 #include <string.h>
 #include <e1_str.h>
+#include <e1_dstr.h>
 #include <e1_sarr.h>
 #include "elist.h"
 
@@ -145,4 +146,36 @@ elist elist_read(str_t str) {
     }
     
     return r;
+}
+
+str_t elist_write(elist list) {
+    dstr_t out = emptydstr();
+    elist_obj o;
+    elist_pair p;
+    str_t t;
+    
+    for (size_t oi = 0; oi < list.count; oi++) {
+        if (oi != 0) { d_addch(&out, '\n'); }
+        o = list.objs[oi];
+        for (size_t pi = 0; pi < o.count; pi++) {
+            p = o.pairs[pi];
+            d_addstr(&out, &p.key);
+            if (p.count != 0) {
+                d_addcstr(&out, ": ");
+                t = sarr_getdup(&p.values, 0);
+                d_addstr(&out, &t);
+                free(t.data);
+                d_addch(&out, '\n');
+                for (size_t i = 1; i < p.count; i++) {
+                    d_addch(&out, '+');
+                    t = sarr_getdup(&p.values, i);
+                    d_addstr(&out, &t);
+                    free(t.data);
+                    d_addch(&out, '\n');
+                }
+            }
+        }
+    }
+    
+    return dstr_to_str(&out, true);
 }
