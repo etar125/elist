@@ -34,6 +34,4 @@ str_t elist_write(elist list);
 elist elist_readbin(str_t bin);
 str_t elist_writebin(elist list);
 
-int elist_print(elist list, FILE out);
-
 #endif
