@@ -159,6 +159,9 @@ str_t elist_write(elist list) {
         o = list.objs[oi];
         for (size_t pi = 0; pi < o.count; pi++) {
             p = o.pairs[pi];
+            if (p.key.data[0] == '+' || p.key.data[0] == '\\') {
+                d_addch(&out, '\\');
+            }
             d_addstr(&out, &p.key);
             if (p.count != 0) {
                 d_addcstr(&out, ": ");
@@ -173,7 +176,7 @@ str_t elist_write(elist list) {
                     free(t.data);
                     d_addch(&out, '\n');
                 }
-            }
+            } else { d_addch(&out, '\n'); }
         }
     }
     

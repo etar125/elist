@@ -29,6 +29,7 @@ shared () {
 
 tests () {
     $CC $CFLAGS build/* tests/elprint.c -o bin/elprint
+    $CC $CFLAGS build/* tests/elwrite_test.c -o bin/elwrite_test
     cp tests/list* bin/
     cp tests/test.sh bin/
 }
