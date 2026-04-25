@@ -10,12 +10,12 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 #define ELIST_H_
 
 #include <stdio.h>
-#include <e1_str.h>
+#include <e1l.h>
 
 typedef struct {
-    str_t key;
-    str_t values;
-    size_t count;
+    char *key;
+    size_t klen;
+    sarr values;
 } elist_pair;
 
 typedef struct {
@@ -28,10 +28,10 @@ typedef struct {
     size_t count;
 } elist;
 
-elist elist_read(str_t str);
+elist elist_read(char *str, size_t l);
 str_t elist_write(elist list);
 
-elist elist_readbin(str_t bin);
+elist elist_readbin(char *bin, size_t size);
 str_t elist_writebin(elist list);
 
 #endif
