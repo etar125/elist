@@ -10,175 +10,125 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
-#include <e1_str.h>
-#include <e1_dstr.h>
-#include <e1_sarr.h>
+#include <e1l.h>
 #include "elist.h"
 
-elist elist_read(str_t str) {
-    elist r;
-    r.objs = NULL;
-    if (!str.data || str.size == 0) { return r; }
-    elist_pair p, *pl = NULL;
-    p.key.data = NULL;
-    elist_obj o, *ol = NULL;
-    o.pairs = NULL;
-    size_t pc = 0, oc = 0;
+elist elist_read(char *rs, size_t rl) {
+    elist ret;
+    ret.objs = NULL;
+    if (!rs || rl == 0) { return ret; }
+    elist_pair pair, *pairlist = NULL;
+    elist_obj obj, *objlist = NULL;
+    pair.key = NULL;
+    pair.values = sarr_empty();
+    size_t paircount = 0, objcount = 0;
+    char *k, *v, *s;
+    size_t kl, vl, l;
+
+    sarr f = sarr_init(rs, rl);
+    if (f.offsets == NULL) { return ret; }
     
-    str_t ln;
-    size_t lns = sarr_count(&str), cur = 0;
-    //size_t lasti = 0;
-    for (; cur < lns; cur++) {
-        ln = sarr_getdup(&str, cur);
+    for (size_t cur = 0; cur < f.count; cur++) {
+        s = sarr_getstr(&f, cur, &l);
         #ifdef DEBUG
-        printf("line %zu: %s\n", cur, ln.data);
+        printf("line %zu: %s\n", cur, s);
         #endif
         bool started = false;
         size_t ns = 0, ne = 0, vs = 0;
-        #define dat ln.data
-        for (size_t i = 0; i < ln.size; i++) {
-            if (!started && (dat[i] == ' ' || dat[i] == '\t')) { continue; }
+        for (size_t i = 0; i < l; i++) {
+            if (!started && (s[i] == ' ' || s[i] == '\t')) { continue; }
             else { started = true; }
-            if (dat[i] == '+') {
+            if (s[i] == '+' && !pair.values.strs) {
                 i++;
-                if (i >= ln.size) { break; }
-                str_t v;
-                // value
-                v.size = ln.size - i;
-                v.data = malloc(v.size + 1);
-                memcpy(v.data, &dat[i], v.size);
-                v.data[v.size] = '\0';
-                // pair
-                sarr_add(&p.values, &v);
-                free(v.data);
-                p.count++;
+                if (i >= l) { break; }
+                vl = l - i;
+                v = malloc(vl + 1);
+                memcpy(v, &s[i], vl);
+                v[vl] = '\0';
+                sarr_add(&pair.values, v, vl);
+                free(v);
             } else {
-                if (dat[i] == '\\') {
+                if (s[i] == '\\') {
                     i += 1;
-                    if (i >= ln.size) { break; }
+                    if (i >= l) { break; }
                 }
                 ns = i;
-                while (i < ln.size && dat[i] != ':') { i++; }
-                if (dat[i] == '\0' || i + 2 >= ln.size) {
-                    str_t k;
-                    // key
-                    k.size = i - ns;
-                    k.data = malloc(k.size + 1);
-                    memcpy(k.data, &dat[ns], k.size);
-                    k.data[k.size] = '\0';
-                    // pair
-                    p.key = k;
-                    p.values = emptystr();
-                    p.count = 0;
-                    pl = realloc(pl, sizeof(elist_pair)*(pc + 1));
-                    pl[pc++] = p;
-                    p.key = emptystr();
+                while (i < l && s[i] != ':') { i++; }
+                 if (pair.key) {
+                    pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
+                    pairlist[paircount++] = pair;
+                    pair.key = NULL;
+                    pair.values = sarr_empty();
+                }
+                if (s[i] == '\0' || i + 2 >= l) {
+                    kl = i - ns;
+                    k = malloc(kl + 1);
+                    memcpy(k, &s[ns], kl);
+                    k[kl] = '\0';
+                    pair.key = k;
+                    pair.len = kl;
+                    pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
+                    pairlist[paircount++] = pair;
+                    pair.key = NULL;
+                    pair.values = sarr_empty();
                 } else {
-                    // добавить в список предыдущую пару
-                    if (p.key.data) {
-                        pl = realloc(pl, sizeof(elist_pair)*(pc + 1));
-                        pl[pc++] = p;
-                        p.key = emptystr();
-                    }
                     ne = i;
                     vs = i + 2;
-                    // key
-                    str_t k, v;
-                    k.size = ne - ns;
-                    k.data = malloc(k.size + 1);
-                    memcpy(k.data, &dat[ns], k.size);
-                    k.data[k.size] = '\0';
-                    // value
-                    v.size = ln.size - vs;
-                    v.data = malloc(v.size + 1);
-                    memcpy(v.data, &dat[vs], v.size);
-                    v.data[v.size] = '\0';
-                    // pair
-                    p.key = k;
-                    p.values = v;
-                    p.count = 1;
-                    //lasti = vs;
+                    kl = ne - ns;
+                    k = malloc(kl + 1);
+                    memcpy(k, &s[ns], kl);
+                    k[kl] = '\0';
+                    vl = l - vs;
+                    v = malloc(vl + 1);
+                    memcpy(v, &s[vs], vl);
+                    v[vl] = '\0';
+                    pair.key = k;
+                    sarr_add(&pair.values, v, vl);
+                    free(v);
                 }
             }
             break;
         }
         if (!started) {
-            // первым делом заканчиваем последнюю пару
-            if (p.key.data) {
-                pc++;
-                pl = realloc(pl, sizeof(elist_pair)*(pc));
-                pl[pc - 1] = p;
-                p.key = emptystr();
+            if (pair.key) {
+                pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
+                pairlist[paircount++] = pair;
+                pair.key = NULL;
+                pair.values = sarr_empty();
             }
-            if (pc > 0) { 
-                // теперь составляем obj
-                o.pairs = pl;
-                o.count = pc;
-                pl = NULL;
-                pc = 0;
-                // добавляем его в список
-                ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
-                ol[oc++] = o;
+            if (paircount > 0) {
+                obj.pairs = pairlist;
+                obj.count = paircount;
+                pairlist = NULL;
+                paircount = 0;
+                objlist = realloc(objlist, sizeof(elist_obj)*(objcount + 1));
+                objlist[objcount++] = obj;
             }
         }
-        free(ln.data);
     }
-    // аналогично if !started
-    // первым делом заканчиваем последнюю пару
-    if (p.key.data) {
-        pl = realloc(pl, sizeof(elist_pair)*(pc + 1));
-        pl[pc++] = p;
-        p.key = emptystr();
+    if (pair.key) {
+        pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
+        pairlist[paircount++] = pair;
+        pair.key = NULL;
+        pair.values = sarr_empty();
     }
-    if (pc > 0) {
-        // теперь составляем obj
-        o.pairs = pl;
-        o.count = pc;
-        pl = NULL;
-        // добавляем его в список
-        ol = realloc(ol, sizeof(elist_obj)*(oc + 1));
-        ol[oc++] = o;
+    if (paircount > 0) {
+        obj.pairs = pairlist;
+        obj.count = paircount;
+        pairlist = NULL;
+        paircount = 0;
+        objlist = realloc(objlist, sizeof(elist_obj)*(objcount + 1));
+        objlist[objcount++] = obj;
     }
-    if (oc > 0) {
-        // теперь составляем elist
-        r.objs = ol;
-        r.count = oc;
+    if (objcount > 0) {
+        ret.objs = objlist;
+        ret.count = objcount;
     }
-    
-    return r;
+    free(f.strs);
+    free(f.offsets);
+    return ret;
 }
 
-str_t elist_write(elist list) {
-    dstr_t out = emptydstr();
-    elist_obj o;
-    elist_pair p;
-    str_t t;
-    
-    for (size_t oi = 0; oi < list.count; oi++) {
-        if (oi != 0) { d_addch(&out, '\n'); }
-        o = list.objs[oi];
-        for (size_t pi = 0; pi < o.count; pi++) {
-            p = o.pairs[pi];
-            if (p.key.data[0] == '+' || p.key.data[0] == '\\') {
-                d_addch(&out, '\\');
-            }
-            d_addstr(&out, &p.key);
-            if (p.count != 0) {
-                d_addcstr(&out, ": ");
-                t = sarr_getdup(&p.values, 0);
-                d_addstr(&out, &t);
-                free(t.data);
-                d_addch(&out, '\n');
-                for (size_t i = 1; i < p.count; i++) {
-                    d_addch(&out, '+');
-                    t = sarr_getdup(&p.values, i);
-                    d_addstr(&out, &t);
-                    free(t.data);
-                    d_addch(&out, '\n');
-                }
-            } else { d_addch(&out, '\n'); }
-        }
-    }
-    
-    return dstr_to_str(&out, true);
+char* elist_write(elist list) {
+    return NULL;
 }

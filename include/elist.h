@@ -14,7 +14,7 @@ THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WIT
 
 typedef struct {
     char *key;
-    size_t klen;
+    size_t len;
     sarr values;
 } elist_pair;
 
@@ -29,9 +29,9 @@ typedef struct {
 } elist;
 
 elist elist_read(char *str, size_t l);
-str_t elist_write(elist list);
+char* elist_write(elist list);
 
 elist elist_readbin(char *bin, size_t size);
-str_t elist_writebin(elist list);
+char* elist_writebin(elist list);
 
 #endif
