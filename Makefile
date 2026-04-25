@@ -12,7 +12,7 @@ TMISC = tests/list1 tests/list2 tests/test.sh
 all: bin/libelist.a bin/libelist.so tests
 
 tests: $(TEXE) $(TMISC)
-	cp -f $(TMISC) bin/
+	cp -f $(TMISC) tests/bin/
 
 tests/bin/%: tests/%.c $(OBJ) include/elist.h config.mk
 	@mkdir -p tests/bin
@@ -42,7 +42,8 @@ install: bin/libelist.a bin/libelist.so
 	cp -f include/elist.h $(DESTDIR)$(PREFIX)/include/
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/lib/libe1l.a
-	rm -f $(DESTDIR)$(PREFIX)/include/e1l.h
+	rm -f $(DESTDIR)$(PREFIX)/lib/libelist.a
+	rm -f $(DESTDIR)$(PREFIX)/lib/libelist.so
+	rm -f $(DESTDIR)$(PREFIX)/include/elist.h
 
 .PHONY: all clean install uninstall tests
