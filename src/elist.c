@@ -31,14 +31,14 @@ elist elist_read(char *rs, size_t rl) {
     for (size_t cur = 0; cur < f.count; cur++) {
         s = sarr_getstr(&f, cur, &l);
         #ifdef DEBUG
-        printf("line %zu: %s\n", cur, s);
+        printf("line %zu %zu: %s\n", cur, l, s);
         #endif
         bool started = false;
         size_t ns = 0, ne = 0, vs = 0;
         for (size_t i = 0; i < l; i++) {
             if (!started && (s[i] == ' ' || s[i] == '\t')) { continue; }
             else { started = true; }
-            if (s[i] == '+' && !pair.values.strs) {
+            if (s[i] == '+' && pair.values.strs) {
                 i++;
                 if (i >= l) { break; }
                 vl = l - i;
@@ -54,7 +54,7 @@ elist elist_read(char *rs, size_t rl) {
                 }
                 ns = i;
                 while (i < l && s[i] != ':') { i++; }
-                 if (pair.key) {
+                if (pair.key) {
                     pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
                     pairlist[paircount++] = pair;
                     pair.key = NULL;
