@@ -83,6 +83,7 @@ elist elist_read(char *rs, size_t rl) {
                     memcpy(v, &s[vs], vl);
                     v[vl] = '\0';
                     pair.key = k;
+                    pair.len = kl;
                     sarr_add(&pair.values, v, vl);
                     free(v);
                 }
@@ -130,5 +131,40 @@ elist elist_read(char *rs, size_t rl) {
 }
 
 char* elist_write(elist list) {
-    return NULL;
+    char *ds = NULL;
+    size_t asize = 0;
+    size_t bsize = 0;
+    elist_obj o;
+    elist_pair p;
+    char *t;
+    size_t tl;
+
+    #define ADD(a, b) d_append(&ds, &asize, &bsize, a, b)
+
+    for(size_t oi = 0; oi < list.count; oi++) {
+        if (oi != 0) { ADD("\n", 1); }
+        o = list.objs[oi];
+        for (size_t pi = 0; pi < o.count; pi++) {
+            p = o.pairs[pi];
+            if (p.key[0] == '+' || p.key[0] == '\\') {
+                ADD("\\", 1);
+            }
+            ADD(p.key, p.len);
+            if (p.values.count != 0) {
+                ADD(": ", 2);
+                t = sarr_getstr(&p.values, 0, &tl);
+                ADD(t, tl);
+                ADD("\n", 1);
+                for (size_t i = 0; i < p.values.count; i++) {
+                    ADD("+", 1);
+                    t = sarr_getstr(&p.values, i, &tl);
+                    ADD(t, tl);
+                    ADD("\n", 1);
+                }
+            } else { ADD("\n", 1); }
+        }
+    }
+    char *ret = d_shrink(ds, asize, bsize);
+    free(ds);
+    return ret;
 }
