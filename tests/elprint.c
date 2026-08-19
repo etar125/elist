@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
             if (p.values.count > 0) {
                 puts("значения:");
                 for (size_t a = 0; a < p.values.count; a++) {
-                    printf("%s\n", sarr_getstr(&p.values, a, NULL));
+                    printf("%s\n", zarr_getstr(&p.values, a, NULL));
                 }
                 puts("конец значений");
             }

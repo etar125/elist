@@ -20,16 +20,16 @@ elist elist_read(char *rs, size_t rl) {
     elist_pair pair, *pairlist = NULL;
     elist_obj obj, *objlist = NULL;
     pair.key = NULL;
-    pair.values = sarr_empty();
+    pair.values = zarr_empty();
     size_t paircount = 0, objcount = 0;
     char *k, *v, *s;
     size_t kl, vl, l;
 
-    sarr f = sarr_init(rs, rl);
+    zarr f = zarr_init(rs, rl);
     if (f.offsets == NULL) { return ret; }
     
     for (size_t cur = 0; cur < f.count; cur++) {
-        s = sarr_getstr(&f, cur, &l);
+        s = zarr_getstr(&f, cur, &l);
         #ifdef DEBUG
         printf("line %zu %zu: %s\n", cur, l, s);
         #endif
@@ -45,7 +45,7 @@ elist elist_read(char *rs, size_t rl) {
                 v = malloc(vl + 1);
                 memcpy(v, &s[i], vl);
                 v[vl] = '\0';
-                sarr_add(&pair.values, v, vl);
+                zarr_add(&pair.values, v, vl);
                 free(v);
             } else {
                 if (s[i] == '\\') {
@@ -58,7 +58,7 @@ elist elist_read(char *rs, size_t rl) {
                     pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
                     pairlist[paircount++] = pair;
                     pair.key = NULL;
-                    pair.values = sarr_empty();
+                    pair.values = zarr_empty();
                 }
                 if (s[i] == '\0' || i + 2 >= l) {
                     kl = i - ns;
@@ -70,7 +70,7 @@ elist elist_read(char *rs, size_t rl) {
                     pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
                     pairlist[paircount++] = pair;
                     pair.key = NULL;
-                    pair.values = sarr_empty();
+                    pair.values = zarr_empty();
                 } else {
                     ne = i;
                     vs = i + 2;
@@ -84,7 +84,7 @@ elist elist_read(char *rs, size_t rl) {
                     v[vl] = '\0';
                     pair.key = k;
                     pair.len = kl;
-                    sarr_add(&pair.values, v, vl);
+                    zarr_add(&pair.values, v, vl);
                     free(v);
                 }
             }
@@ -95,7 +95,7 @@ elist elist_read(char *rs, size_t rl) {
                 pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
                 pairlist[paircount++] = pair;
                 pair.key = NULL;
-                pair.values = sarr_empty();
+                pair.values = zarr_empty();
             }
             if (paircount > 0) {
                 obj.pairs = pairlist;
@@ -111,7 +111,7 @@ elist elist_read(char *rs, size_t rl) {
         pairlist = realloc(pairlist, sizeof(elist_pair)*(paircount + 1));
         pairlist[paircount++] = pair;
         pair.key = NULL;
-        pair.values = sarr_empty();
+        pair.values = zarr_empty();
     }
     if (paircount > 0) {
         obj.pairs = pairlist;
@@ -152,12 +152,12 @@ char* elist_write(elist list) {
             ADD(p.key, p.len);
             if (p.values.count != 0) {
                 ADD(": ", 2);
-                t = sarr_getstr(&p.values, 0, &tl);
+                t = zarr_getstr(&p.values, 0, &tl);
                 ADD(t, tl);
                 ADD("\n", 1);
                 for (size_t i = 0; i < p.values.count; i++) {
                     ADD("+", 1);
-                    t = sarr_getstr(&p.values, i, &tl);
+                    t = zarr_getstr(&p.values, i, &tl);
                     ADD(t, tl);
                     ADD("\n", 1);
                 }
