@@ -1,0 +1,4 @@
+etar125's list library
+======================
+elist - library for reading/writing etar125's list.
+Requires e1l >= 0.6.0.
